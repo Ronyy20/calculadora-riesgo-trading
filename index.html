@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadora de Riesgo - Trading</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto;
+      background: linear-gradient(135deg, #020617, #0f172a);
+      color: #e5e7eb;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 16px;
+    }
+    .container {
+      width: 100%;
+      max-width: 980px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    @media (min-width: 900px) {
+      .container {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+    .card {
+      background: #020617;
+      padding: 24px;
+      border-radius: 16px;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.45);
+    }
+    h1 {
+      font-size: 1.4rem;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+    label {
+      display: block;
+      margin-top: 12px;
+      font-size: 0.85rem;
+      color: #cbd5f5;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      margin-top: 6px;
+      border-radius: 10px;
+      border: none;
+      background: #1e293b;
+      color: #e5e7eb;
+    }
+    button {
+      margin-top: 18px;
+      width: 100%;
+      padding: 12px;
+      background: #2563eb;
+      border: none;
+      border-radius: 10px;
+      color: white;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: #334155;
+    }
+    .result {
+      margin-top: 16px;
+      background: #020617;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+    table {
+      width: 100%;
+      margin-top: 12px;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+    th, td {
+      padding: 8px;
+      border-bottom: 1px solid #1e293b;
+      text-align: center;
+    }
+    th {
+      color: #93c5fd;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- CALCULADORA -->
+    <div class="card">
+      <h1>📊 Calculadora de Riesgo</h1>
+
+      <label>Mercado</label>
+      <select id="market">
+        <option>Forex</option>
+        <option>Índices</option>
+        <option>Crypto</option>
+      </select>
+
+      <label>Capital total ($)</label>
+      <input type="number" id="capital" />
+
+      <label>Riesgo por trade (%)</label>
+      <input type="number" id="risk" />
+
+      <label>Stop Loss (pips / puntos / $)</label>
+      <input type="number" id="stop" />
+
+      <label>Risk : Reward (ej: 2 = 1:2)</label>
+      <input type="number" id="rr" value="2" />
+
+      <button onclick="calculate()">Calcular</button>
+
+      <div class="result" id="result"></div>
+
+      <button class="secondary" onclick="saveTrade()">Guardar trade</button>
+    </div>
+
+    <!-- DIARIO -->
+    <div class="card">
+      <h1>📘 Diario de Trading</h1>
+      <table>
+        <thead>
+          <tr>
+            <th>Mercado</th>
+            <th>Riesgo $</th>
+            <th>RR</th>
+            <th>TP $</th>
+          </tr>
+        </thead>
+        <tbody id="journal"></tbody>
+      </table>
+    </div>
+
+  </div>
+
+  <script>
+    let lastTrade = null;
+
+    function calculate() {
+      const capital = parseFloat(document.getElementById('capital').value);
+      const risk = parseFloat(document.getElementById('risk').value);
+      const stop = parseFloat(document.getElementById('stop').value);
+      const rr = parseFloat(document.getElementById('rr').value);
+      const market = document.getElementById('market').value;
+
+      if (!capital || !risk || !stop || !rr) {
+        document.getElementById('result').innerHTML = '⚠️ Completa todos los campos';
+        return;
+      }
+
+      const riskAmount = capital * (risk / 100);
+      const positionSize = riskAmount / stop;
+      const takeProfit = riskAmount * rr;
+
+      lastTrade = { market, riskAmount, rr, takeProfit };
+
+      document.getElementById('result').innerHTML = `
+        Mercado: <b>${market}</b><br>
+        💰 Riesgo: <b>$${riskAmount.toFixed(2)}</b><br>
+        📐 Tamaño posición: <b>${positionSize.toFixed(2)}</b><br>
+        🎯 Take Profit: <b>$${takeProfit.toFixed(2)}</b>
+      `;
+    }
+
+    function saveTrade() {
+      if (!lastTrade) return;
+
+      const row = document.createElement('tr');
+      row.innerHTML = `
+        <td>${lastTrade.market}</td>
+        <td>$${lastTrade.riskAmount.toFixed(2)}</td>
+        <td>1:${lastTrade.rr}</td>
+        <td>$${lastTrade.takeProfit.toFixed(2)}</td>
+      `;
+      document.getElementById('journal').appendChild(row);
+    }
+  </script>
+</body>
+</html>
